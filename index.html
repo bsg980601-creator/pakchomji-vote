@@ -143,7 +143,7 @@
 <canvas id="bg"></canvas>
 
 <!-- SETUP MODAL -->
-<div class="setup-modal" id="setupModal">
+<div class="setup-modal hidden" id="setupModal">
   <div class="setup-box">
     <h2>Firebase 실시간 연결</h2>
     <p class="setup-sub">기기 간 실시간 투표를 위해<br>Firebase 설정이 필요합니다 (무료 · 3분)</p>
@@ -472,9 +472,19 @@ function hostAction(a) {
 })();
 
 // ── INIT ──────────────────────────────────────────────────────
-if (!loadSavedConfig()) {
-  document.getElementById('setupModal').style.display = 'flex';
-}
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA3phFvpl9Yt046Nl4Vx8ex6wl-7_O-p2k",
+  authDomain: "gomin-590c7.firebaseapp.com",
+  databaseURL: "https://real-3eeea-default-rtdb.firebaseio.com",
+  projectId: "gomin-590c7",
+  storageBucket: "gomin-590c7.firebasestorage.app",
+  messagingSenderId: "300249498046",
+  appId: "1:300249498046:web:856f1bf3cb8af6b273b9ef"
+};
+
+firebase.apps.forEach(a => a.delete());
+firebase.initializeApp(FIREBASE_CONFIG);
+connectDB();
 </script>
 </body>
 </html>
