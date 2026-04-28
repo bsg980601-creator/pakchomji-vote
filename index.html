@@ -1,1255 +1,480 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>박첨지 고민상담소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #07000f;
-      --surface: rgba(255,255,255,0.04);
-      --border: rgba(255,255,255,0.08);
-      --text: #f0eeff;
-      --muted: rgba(240,238,255,0.45);
-      --gold: #f5c842;
-      --break: #ff2952;
-      --stay: #7b6eff;
-      --green: #00d97e;
-      --red: #ff3355;
-    }
-
-    html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Noto Sans KR', -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* ── CANVAS ── */
-    #bg {
-      position: fixed; inset: 0;
-      width: 100%; height: 100%;
-      z-index: 0; pointer-events: none;
-    }
-
-    /* ── PAGE ── */
-    .page {
-      position: relative; z-index: 1;
-      min-height: 100svh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 40px 20px 80px;
-    }
-
-    /* ── TOP BADGES ── */
-    .top-right {
-      position: fixed; top: 16px; right: 16px;
-      display: flex; gap: 8px; align-items: center;
-      z-index: 50;
-    }
-
-    .live-badge {
-      display: flex; align-items: center; gap: 7px;
-      background: rgba(0,0,0,0.6);
-      border: 1px solid rgba(255,255,255,0.1);
-      backdrop-filter: blur(10px);
-      padding: 5px 13px 5px 10px;
-      border-radius: 20px;
-      font-size: 11px; font-weight: 700;
-      letter-spacing: 0.12em;
-    }
-
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      animation: livePulse 1.4s ease-in-out infinite;
-    }
-    .live-dot.dot-demo   { background: var(--gold); }
-    .live-dot.dot-live   { background: var(--green); }
-
-    @keyframes livePulse {
-      0%,100% { opacity: 1; } 50% { opacity: 0.35; }
-    }
-
-    /* ── STATUS BADGE ── */
-    .status-badge {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(0,0,0,0.6);
-      border: 1px solid rgba(255,255,255,0.1);
-      backdrop-filter: blur(10px);
-      padding: 5px 13px;
-      border-radius: 20px;
-      font-size: 11px; font-weight: 600;
-      letter-spacing: 0.08em;
-      transition: all 0.4s;
-    }
-
-    .status-badge.idle   { border-color: rgba(245,200,66,0.3);  color: var(--gold);  }
-    .status-badge.active { border-color: rgba(0,217,126,0.35);  color: var(--green); }
-    .status-badge.ended  { border-color: rgba(255,51,85,0.35);  color: var(--red);   }
-
-    /* ── HOST BUTTON ── */
-    .host-btn {
-      position: fixed; bottom: 18px; left: 18px;
-      background: rgba(0,0,0,0.55);
-      border: 1px solid rgba(255,255,255,0.1);
-      backdrop-filter: blur(8px);
-      color: rgba(255,255,255,0.25);
-      font-size: 11px; font-family: inherit;
-      padding: 6px 13px; border-radius: 20px;
-      cursor: pointer; z-index: 50;
-      transition: color 0.2s, border-color 0.2s;
-      letter-spacing: 0.06em;
-    }
-    .host-btn:hover {
-      color: var(--gold);
-      border-color: rgba(245,200,66,0.35);
-    }
-
-    /* ── SETUP BUTTON ── */
-    .setup-btn {
-      position: fixed; bottom: 18px; right: 18px;
-      background: rgba(0,0,0,0.55);
-      border: 1px solid rgba(255,255,255,0.1);
-      backdrop-filter: blur(8px);
-      color: rgba(255,255,255,0.25);
-      font-size: 11px; font-family: inherit;
-      padding: 6px 13px; border-radius: 20px;
-      cursor: pointer; z-index: 50;
-      transition: color 0.2s, border-color 0.2s;
-      letter-spacing: 0.06em;
-    }
-    .setup-btn:hover { color: var(--muted); border-color: rgba(255,255,255,0.2); }
-
-    /* ── HEADER ── */
-    header {
-      text-align: center; margin-bottom: 32px;
-      animation: fadeDown 0.9s cubic-bezier(0.22,1,0.36,1) both;
-    }
-
-    @keyframes fadeDown {
-      from { opacity:0; transform:translateY(-24px); }
-      to   { opacity:1; transform:translateY(0); }
-    }
-
-    .eyebrow {
-      font-size: 12px; letter-spacing: 0.22em;
-      color: var(--gold); text-transform: uppercase;
-      margin-bottom: 10px; font-weight: 400;
-    }
-
-    h1 {
-      font-family: 'Noto Serif KR', serif;
-      font-weight: 900;
-      font-size: clamp(40px, 11vw, 66px);
-      line-height: 1.1; letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fff 0%, #d4ccff 40%, var(--gold) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; position: relative;
-    }
-
-    h1::after {
-      content: attr(data-text); position: absolute; inset: 0;
-      background: linear-gradient(135deg, #fff 0%, #d4ccff 40%, var(--gold) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; filter: blur(18px); opacity: 0.38;
-      animation: glowPulse 3s ease-in-out infinite alternate;
-    }
-
-    @keyframes glowPulse { from { opacity:0.2; } to { opacity:0.5; } }
-
-    .tagline {
-      margin-top: 11px; font-size: 13px;
-      color: var(--muted); font-weight: 300; letter-spacing: 0.04em;
-    }
-
-    .divider {
-      width: 56px; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      margin: 0 auto 28px;
-      animation: fadeIn 1s 0.3s both;
-    }
-
-    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-
-    /* ── QUESTION CARD ── */
-    .question-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px; padding: 22px 30px;
-      text-align: center; max-width: 420px; width: 100%;
-      margin-bottom: 28px;
-      backdrop-filter: blur(12px);
-      animation: fadeUp 0.9s 0.2s cubic-bezier(0.22,1,0.36,1) both;
-    }
-
-    @keyframes fadeUp {
-      from { opacity:0; transform:translateY(24px); }
-      to   { opacity:1; transform:translateY(0); }
-    }
-
-    .q-label {
-      font-size: 10px; letter-spacing: 0.18em;
-      color: var(--gold); text-transform: uppercase;
-      margin-bottom: 9px; font-weight: 600;
-    }
-
-    .q-text {
-      font-family: 'Noto Serif KR', serif;
-      font-size: clamp(17px, 4.5vw, 22px);
-      font-weight: 600; line-height: 1.5;
-    }
-
-    /* ── VOTE AREA ── */
-    .vote-wrapper {
-      position: relative; width: 100%; max-width: 520px;
-      margin-bottom: 28px;
-      animation: fadeUp 0.9s 0.35s cubic-bezier(0.22,1,0.36,1) both;
-    }
-
-    .vote-section {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    }
-
-    /* Status overlay */
-    .vote-overlay {
-      position: absolute; inset: 0;
-      background: rgba(7,0,15,0.88);
-      border-radius: 16px;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 10px;
-      z-index: 10;
-      transition: opacity 0.35s, visibility 0.35s;
-    }
-
-    /* visibility:hidden + pointer-events:none 이중 차단 — backdrop-filter 제거로 Safari 클릭 차단 버그 해결 */
-    .vote-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .overlay-icon { font-size: 32px; }
-
-    .overlay-title {
-      font-size: 17px; font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .overlay-sub {
-      font-size: 12px; color: var(--muted); letter-spacing: 0.04em;
-    }
-
-    /* waiting pulse ring */
-    .wait-ring {
-      width: 54px; height: 54px; border-radius: 50%;
-      border: 2px solid rgba(245,200,66,0.3);
-      display: flex; align-items: center; justify-content: center;
-      animation: ringPulse 2s ease-in-out infinite;
-    }
-
-    @keyframes ringPulse {
-      0%,100% { box-shadow: 0 0 0 0 rgba(245,200,66,0.3); }
-      50%      { box-shadow: 0 0 0 12px rgba(245,200,66,0); }
-    }
-
-    /* ── VOTE BUTTONS ── */
-    .vote-btn {
-      position: relative; overflow: hidden;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 8px; padding: 28px 14px;
-      border-radius: 16px; border: 2px solid;
-      background: transparent; cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1),
-                  box-shadow 0.2s, background 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .vote-btn::before {
-      content: ''; position: absolute; inset: 0;
-      opacity: 0; transition: opacity 0.2s;
-    }
-
-    .vote-btn:hover { transform: translateY(-4px) scale(1.02); }
-    .vote-btn:active { transform: scale(0.96); }
-
-    .vote-btn.break-btn {
-      border-color: rgba(255,41,82,0.45);
-      background: rgba(255,41,82,0.06); color: #ff7a99;
-    }
-    .vote-btn.break-btn::before {
-      background: radial-gradient(circle at center, rgba(255,41,82,0.15), transparent 70%);
-    }
-    .vote-btn.break-btn:hover {
-      border-color: var(--break); background: rgba(255,41,82,0.13);
-      box-shadow: 0 8px 32px rgba(255,41,82,0.25);
-    }
-    .vote-btn.break-btn:hover::before { opacity: 1; }
-
-    .vote-btn.stay-btn {
-      border-color: rgba(123,110,255,0.45);
-      background: rgba(123,110,255,0.06); color: #a99fff;
-    }
-    .vote-btn.stay-btn::before {
-      background: radial-gradient(circle at center, rgba(123,110,255,0.15), transparent 70%);
-    }
-    .vote-btn.stay-btn:hover {
-      border-color: var(--stay); background: rgba(123,110,255,0.13);
-      box-shadow: 0 8px 32px rgba(123,110,255,0.25);
-    }
-    .vote-btn.stay-btn:hover::before { opacity: 1; }
-
-    .vote-btn.voted-this.break-btn {
-      border-color: var(--break); background: rgba(255,41,82,0.18);
-      box-shadow: 0 0 40px rgba(255,41,82,0.3);
-      transform: none !important;
-    }
-    .vote-btn.voted-this.stay-btn {
-      border-color: var(--stay); background: rgba(123,110,255,0.18);
-      box-shadow: 0 0 40px rgba(123,110,255,0.3);
-      transform: none !important;
-    }
-    .vote-btn.voted-other {
-      opacity: 0.3; pointer-events: none; transform: none !important;
-    }
-
-    .btn-num {
-      position: absolute; top: 10px; left: 13px;
-      font-size: 10px; font-weight: 700; opacity: 0.45; letter-spacing: 0.06em;
-    }
-    .btn-emoji { font-size: 30px; line-height: 1; filter: drop-shadow(0 0 8px currentColor); }
-    .btn-label {
-      font-size: clamp(13px, 3.2vw, 16px); font-weight: 700;
-      line-height: 1.3; text-align: center; word-break: keep-all;
-    }
-    .btn-my-badge {
-      display: none; font-size: 9px; font-weight: 700;
-      letter-spacing: 0.08em; background: rgba(255,255,255,0.1);
-      padding: 2px 8px; border-radius: 10px;
-    }
-    .vote-btn.voted-this .btn-my-badge { display: block; }
-
-    /* ── RESULTS ── */
-    .results {
-      width: 100%; max-width: 520px;
-      display: flex; flex-direction: column; gap: 16px;
-      animation: fadeUp 0.9s 0.45s cubic-bezier(0.22,1,0.36,1) both;
-    }
-
-    .result-row { display: flex; flex-direction: column; gap: 8px; }
-
-    .result-meta {
-      display: flex; justify-content: space-between; align-items: baseline;
-    }
-
-    .result-name {
-      font-size: 13px; font-weight: 500;
-      display: flex; align-items: center; gap: 5px;
-    }
-
-    .result-right {
-      display: flex; align-items: baseline; gap: 8px;
-    }
-
-    .result-count {
-      font-size: 22px; font-weight: 700;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
-    }
-    .break-row .result-count { color: var(--break); }
-    .stay-row  .result-count { color: var(--stay); }
-
-    .result-pct {
-      font-size: 13px; font-weight: 500; color: var(--muted);
-      font-variant-numeric: tabular-nums; min-width: 36px; text-align: right;
-    }
-
-    .result-bar-track {
-      width: 100%; height: 8px;
-      background: rgba(255,255,255,0.07);
-      border-radius: 4px; overflow: hidden;
-    }
-
-    .result-bar-fill {
-      height: 100%; border-radius: 4px;
-      transition: width 0.7s cubic-bezier(0.34,1.1,0.64,1);
-      width: 0%;
-    }
-
-    .break-row .result-bar-fill {
-      background: linear-gradient(90deg, #c4002d, var(--break), #ff7a99);
-      box-shadow: 0 0 10px rgba(255,41,82,0.5);
-    }
-    .stay-row .result-bar-fill {
-      background: linear-gradient(90deg, #3d2fb5, var(--stay), #a99fff);
-      box-shadow: 0 0 10px rgba(123,110,255,0.5);
-    }
-
-    .winner-crown {
-      font-size: 13px; display: none;
-      animation: crownBounce 0.6s ease infinite alternate;
-    }
-    @keyframes crownBounce {
-      from { transform:translateY(0); } to { transform:translateY(-4px); }
-    }
-
-    .total-line {
-      text-align: center; font-size: 12px; color: var(--muted);
-      letter-spacing: 0.06em; padding-top: 6px;
-      border-top: 1px solid var(--border);
-    }
-    .total-line strong { color: var(--text); font-variant-numeric: tabular-nums; }
-
-    .voted-msg {
-      text-align: center; font-size: 12px; color: var(--muted);
-      opacity: 0; transition: opacity 0.5s;
-    }
-    .voted-msg.show { opacity: 1; }
-
-    /* ── PARTICLES ── */
-    .particle {
-      position: fixed; font-size: 20px;
-      pointer-events: none; z-index: 200;
-      animation: particleFly 1.2s ease-out forwards;
-    }
-    @keyframes particleFly {
-      from { opacity:1; transform:translate(0,0) scale(1); }
-      to   { opacity:0; transform:var(--ep) scale(0.3); }
-    }
-
-    /* ── COUNT SHAKE ── */
-    @keyframes countShake {
-      0%   { transform:scale(1); }
-      25%  { transform:scale(1.2) rotate(-3deg); }
-      50%  { transform:scale(1.15) rotate(3deg); }
-      75%  { transform:scale(1.1) rotate(-1deg); }
-      100% { transform:scale(1); }
-    }
-    .count-pop { animation: countShake 0.45s cubic-bezier(0.36,0.07,0.19,0.97); }
-
-    /* ════════════════════════════════
-       HOST PANEL MODAL
-    ════════════════════════════════ */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.88);
-      backdrop-filter: blur(10px);
-      z-index: 500; align-items: center; justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #0e0018;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 22px; padding: 32px;
-      max-width: 440px; width: 100%;
-      position: relative;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.7);
-    }
-
-    .modal-close {
-      position: absolute; top: 14px; right: 16px;
-      background: none; border: none;
-      color: var(--muted); font-size: 22px;
-      cursor: pointer; padding: 4px; line-height: 1;
-    }
-    .modal-close:hover { color: var(--text); }
-
-    /* ── PASSWORD SCREEN ── */
-    #pwScreen h2 {
-      font-family: 'Noto Serif KR', serif;
-      font-size: 22px; font-weight: 700;
-      color: var(--gold); margin-bottom: 6px;
-    }
-    #pwScreen p {
-      font-size: 13px; color: var(--muted); margin-bottom: 24px;
-    }
-
-    .pw-dots {
-      display: flex; justify-content: center; gap: 16px;
-      margin-bottom: 28px;
-    }
-
-    .pw-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid rgba(245,200,66,0.4);
-      background: transparent;
-      transition: background 0.2s, border-color 0.2s, transform 0.15s;
-    }
-    .pw-dot.filled {
-      background: var(--gold);
-      border-color: var(--gold);
-      transform: scale(1.15);
-    }
-    .pw-dot.error {
-      border-color: var(--red);
-      animation: dotShake 0.4s ease;
-    }
-    @keyframes dotShake {
-      0%,100% { transform:translateX(0); }
-      25%      { transform:translateX(-6px); }
-      75%      { transform:translateX(6px); }
-    }
-
-    .numpad {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .num-key {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 18px 0;
-      font-size: 20px; font-weight: 600;
-      color: var(--text); cursor: pointer;
-      font-family: inherit; text-align: center;
-      transition: background 0.15s, transform 0.1s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .num-key:hover   { background: rgba(255,255,255,0.1); }
-    .num-key:active  { transform: scale(0.92); background: rgba(255,255,255,0.14); }
-    .num-key.del-key { font-size: 18px; color: var(--muted); }
-    .num-key.zero    { grid-column: 2; }
-
-    /* ── HOST CONTROL SCREEN ── */
-    #hostScreen { display: none; }
-
-    #hostScreen h2 {
-      font-family: 'Noto Serif KR', serif;
-      font-size: 20px; font-weight: 700;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
-    }
-
-    .current-status-row {
-      display: flex; align-items: center; gap: 8px;
-      margin-bottom: 26px; padding: 12px 16px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-    }
-    .cs-label { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
-    .cs-value { font-size: 14px; font-weight: 700; margin-left: auto; }
-    .cs-value.idle   { color: var(--gold); }
-    .cs-value.active { color: var(--green); }
-    .cs-value.ended  { color: var(--red); }
-
-    .host-actions {
-      display: flex; flex-direction: column; gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .action-btn {
-      display: flex; align-items: center; gap: 14px;
-      padding: 16px 20px; border-radius: 14px;
-      border: 1px solid; cursor: pointer;
-      font-size: 15px; font-weight: 700;
-      font-family: inherit; text-align: left;
-      transition: opacity 0.2s, transform 0.1s, background 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .action-btn:active { transform: scale(0.97); }
-    .action-btn:disabled { opacity: 0.3; pointer-events: none; }
-
-    .action-btn .a-icon { font-size: 22px; }
-    .action-btn .a-sub  { font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: 0.03em; margin-top: 2px; }
-
-    .btn-start {
-      background: rgba(0,217,126,0.08);
-      border-color: rgba(0,217,126,0.35);
-      color: var(--green);
-    }
-    .btn-start:hover:not(:disabled) { background: rgba(0,217,126,0.15); }
-
-    .btn-end {
-      background: rgba(255,51,85,0.08);
-      border-color: rgba(255,51,85,0.35);
-      color: #ff8099;
-    }
-    .btn-end:hover:not(:disabled) { background: rgba(255,51,85,0.15); }
-
-    .btn-reset {
-      background: rgba(255,255,255,0.04);
-      border-color: rgba(255,255,255,0.12);
-      color: var(--muted);
-    }
-    .btn-reset:hover:not(:disabled) {
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-    }
-
-    .host-logout {
-      width: 100%; background: none; border: none;
-      color: rgba(255,255,255,0.2); font-size: 12px;
-      font-family: inherit; cursor: pointer; padding: 6px;
-      transition: color 0.2s; letter-spacing: 0.04em;
-    }
-    .host-logout:hover { color: var(--muted); }
-
-    /* ── FIREBASE SETUP MODAL ── */
-    #setupModal .modal {
-      max-width: 480px;
-    }
-    #setupModal h2 {
-      font-family: 'Noto Serif KR', serif;
-      font-size: 19px; font-weight: 700; color: var(--gold); margin-bottom: 6px;
-    }
-    #setupModal p {
-      font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 16px;
-    }
-    #setupModal ol {
-      font-size: 13px; color: var(--text); line-height: 2.2;
-      padding-left: 20px; margin-bottom: 16px;
-    }
-    #setupModal ol a { color: var(--stay); text-decoration: underline; }
-    .code-hint {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 9px 12px; font-family: 'Monaco','Consolas',monospace;
-      font-size: 11px; color: var(--stay); margin-bottom: 14px; word-break: break-all;
-    }
-    .modal-input {
-      width: 100%; background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
-      padding: 11px 13px; color: var(--text);
-      font-family: 'Monaco','Consolas',monospace; font-size: 11px;
-      resize: vertical; min-height: 130px; outline: none; margin-bottom: 12px;
-      transition: border-color 0.2s;
-    }
-    .modal-input:focus { border-color: rgba(123,110,255,0.5); }
-    .modal-error { font-size: 12px; color: var(--red); margin-bottom: 10px; display: none; }
-    .modal-error.show { display: block; }
-    .modal-btns { display: flex; gap: 10px; }
-    .btn-primary {
-      flex: 1; background: var(--stay); color: white; border: none;
-      border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700;
-      font-family: inherit; cursor: pointer; transition: opacity 0.2s, transform 0.1s;
-    }
-    .btn-primary:hover { opacity: 0.85; }
-    .btn-primary:active { transform: scale(0.97); }
-    .btn-sec {
-      background: transparent; color: var(--muted);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 18px; font-size: 14px; font-family: inherit;
-      cursor: pointer; transition: color 0.2s;
-    }
-    .btn-sec:hover { color: var(--text); }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 400px) {
-      .vote-section { grid-template-columns: 1fr; }
-      .vote-btn { padding: 20px 14px; flex-direction: row; gap: 14px; justify-content: flex-start; }
-      .btn-num { position: static; opacity: 0.4; }
-      .btn-emoji { font-size: 26px; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#08060a;
+      --surface:#110e14;
+      --border:#231d2a;
+      --text:#f4efe8;
+      --muted:#6b5f78;
+      --gold:#c9a84c;
+      --red:#e05555;
+      --blue:#5580e0;
+      --green:#4caf50;
+    }
+    html,body{height:100%}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Noto Sans KR',sans-serif;
+      font-weight:300;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      min-height:100vh;
+      position:relative;
+      overflow:hidden;
+    }
+    canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+    .wrap{position:relative;z-index:1;width:100%;max-width:520px;padding:0 24px;text-align:center}
+
+    .brand{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+    h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(32px,8vw,56px);letter-spacing:.06em;line-height:1.1;margin-bottom:8px}
+    .sub{font-size:clamp(15px,4vw,18px);color:rgba(244,239,232,.6);font-weight:300;letter-spacing:.04em;margin-bottom:40px}
+    .divider{width:40px;height:1px;background:var(--gold);margin:0 auto 40px;opacity:.5}
+    .question{font-family:'Noto Serif KR',serif;font-weight:600;font-size:clamp(18px,5vw,26px);letter-spacing:.06em;margin-bottom:32px}
+
+    .choices{display:flex;gap:12px;margin-bottom:32px}
+    .choice{
+      flex:1;padding:22px 8px;background:var(--surface);
+      border:1px solid var(--border);border-radius:4px;
+      cursor:pointer;transition:all .2s;
+      -webkit-tap-highlight-color:transparent;
+      position:relative;overflow:hidden;
+    }
+    .choice::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s}
+    .choice-a::before{background:linear-gradient(135deg,rgba(224,85,85,.15),transparent)}
+    .choice-b::before{background:linear-gradient(135deg,rgba(85,128,224,.15),transparent)}
+    .choice:hover::before,.choice:active::before{opacity:1}
+    .choice:hover{border-color:var(--muted);transform:translateY(-2px)}
+    .choice:active{transform:scale(.97)}
+    .choice:disabled{cursor:default;opacity:.6;transform:none}
+    .choice-emoji{font-size:clamp(28px,7vw,40px);margin-bottom:8px;display:block}
+    .choice-label{font-family:'Noto Serif KR',serif;font-weight:600;font-size:clamp(16px,4.5vw,22px);display:block;margin-bottom:6px}
+    .choice-a .choice-label{color:#e07070}
+    .choice-b .choice-label{color:#7090e0}
+
+    .results{margin-bottom:32px}
+    .result-row{margin-bottom:14px}
+    .result-label{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.06em;margin-bottom:6px}
+    .result-name{color:var(--muted)}
+    .result-count{font-weight:500}
+    .result-pct{color:var(--gold)}
+    .bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+    .bar-a{background:linear-gradient(90deg,#c04040,#e07070)}
+    .bar-b{background:linear-gradient(90deg,#4060c0,#7090e0)}
+
+    .total{font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+    .total span{color:var(--gold);font-weight:500}
+
+    .status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:28px}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+    .dot.active{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    .overlay{position:fixed;inset:0;z-index:10;background:rgba(8,6,10,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .3s}
+    .overlay.hidden{opacity:0;pointer-events:none;visibility:hidden}
+    .overlay h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:22px;letter-spacing:.06em;margin-bottom:12px}
+    .overlay p{color:var(--muted);font-size:14px;line-height:1.7}
+
+    .voted-msg{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,6,10,.97);opacity:0;pointer-events:none;transition:opacity .3s}
+    .voted-msg.show{opacity:1;pointer-events:auto}
+    .voted-icon{font-size:64px;margin-bottom:16px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+    .voted-msg h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:24px;margin-bottom:8px}
+    .voted-msg p{color:var(--muted);font-size:14px}
+
+    .host-trigger{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:50}
+    .host-trigger:hover{background:rgba(255,255,255,.08);color:var(--text)}
+
+    .modal-bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+    .modal-bg.open{opacity:1;pointer-events:auto}
+    .modal{width:100%;max-width:480px;background:#1a1520;border:1px solid var(--border);border-radius:16px 16px 0 0;padding:28px 24px 40px;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+    .modal-bg.open .modal{transform:translateY(0)}
+    .modal h3{font-family:'Noto Serif KR',serif;font-weight:600;font-size:18px;letter-spacing:.06em;margin-bottom:20px;text-align:center}
+    .modal-actions{display:flex;flex-direction:column;gap:10px}
+    .m-btn{padding:14px;border-radius:4px;border:none;font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;letter-spacing:.04em;cursor:pointer;transition:opacity .2s}
+    .m-btn:disabled{opacity:.3;cursor:default}
+    .m-btn-start{background:#4caf50;color:#fff}
+    .m-btn-end{background:#e05555;color:#fff}
+    .m-btn-reset{background:var(--border);color:var(--text)}
+    .m-btn-close{background:transparent;color:var(--muted);font-size:13px;margin-top:4px}
+
+    .pin-wrap{margin-bottom:20px}
+    .pin-label{font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;text-align:center}
+    .pin-dots{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
+    .pin-dot{width:14px;height:14px;border-radius:50%;background:var(--border);transition:background .2s}
+    .pin-dot.filled{background:var(--gold)}
+    .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .np-btn{padding:16px 8px;border-radius:4px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:18px;font-weight:400;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent}
+    .np-btn:active{background:var(--border)}
+    .np-del{font-size:14px;color:var(--muted)}
+
+    /* SETUP */
+    .setup-modal{position:fixed;inset:0;z-index:200;background:rgba(8,6,10,.98);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+    .setup-modal.hidden{display:none}
+    .setup-box{width:100%;max-width:460px;background:#1a1520;border:1px solid var(--border);border-radius:12px;padding:32px 24px}
+    .setup-box h2{font-family:'Noto Serif KR',serif;font-weight:600;font-size:20px;margin-bottom:8px;text-align:center}
+    .setup-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;line-height:1.6}
+    .setup-steps{background:var(--surface);border-radius:8px;padding:16px;margin-bottom:20px}
+    .setup-step{display:flex;gap:12px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+    .setup-step:last-child{margin-bottom:0}
+    .step-num{min-width:20px;height:20px;border-radius:50%;background:var(--gold);color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .setup-step a{color:var(--gold);text-decoration:none}
+    .setup-input{width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;font-family:monospace;resize:vertical;min-height:90px;margin-bottom:12px}
+    .setup-input:focus{outline:none;border-color:var(--gold)}
+    .setup-btn{width:100%;padding:13px;background:var(--gold);color:#000;border:none;border-radius:4px;font-size:14px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:opacity .2s}
+    .setup-btn:hover{opacity:.85}
+    .setup-err{color:#e05555;font-size:12px;text-align:center;margin-top:8px;min-height:18px}
+
+    @media(max-width:480px){
+      .choices{flex-direction:column;gap:10px}
+      .choice{padding:18px 8px}
     }
   </style>
 </head>
 <body>
-
 <canvas id="bg"></canvas>
 
-<!-- TOP RIGHT -->
-<div class="top-right">
-  <div class="status-badge idle" id="statusBadge">⏸ 대기 중</div>
-  <div class="live-badge">
-    <span class="live-dot dot-demo" id="liveDot"></span>
-    <span id="liveText">DEMO</span>
-  </div>
-</div>
-
-<!-- HOST BUTTON -->
-<button class="host-btn" onclick="openHost()">👑 호스트</button>
-
-<!-- FIREBASE SETUP BUTTON -->
-<button class="setup-btn" onclick="openSetup()">⚙ Firebase</button>
-
-<!-- MAIN PAGE -->
-<div class="page">
-
-  <header>
-    <p class="eyebrow">✦ 박첨지의 ✦</p>
-    <h1 data-text="고민상담소">고민상담소</h1>
-    <p class="tagline">당신의 한 표가 그의 운명을 결정합니다</p>
-  </header>
-
-  <div class="divider"></div>
-
-  <div class="question-card">
-    <p class="q-label">오늘의 고민</p>
-    <p class="q-text">"헤어질까요,<br>말까요?"</p>
-  </div>
-
-  <!-- VOTE AREA -->
-  <div class="vote-wrapper">
-    <!-- Status overlay (shown when idle or ended) -->
-    <div class="vote-overlay" id="voteOverlay">
-      <div class="wait-ring" id="overlayIcon">⏳</div>
-      <div class="overlay-title" id="overlayTitle">투표 준비 중</div>
-      <div class="overlay-sub" id="overlaySub">호스트가 투표를 시작하면 참여할 수 있습니다</div>
-    </div>
-
-    <div class="vote-section">
-      <button class="vote-btn break-btn" id="btnBreak" onclick="castVote('break',event)">
-        <span class="btn-num">①</span>
-        <span class="btn-emoji">💔</span>
-        <span class="btn-label">헤어진다</span>
-        <span class="btn-my-badge">내 선택</span>
-      </button>
-      <button class="vote-btn stay-btn" id="btnStay" onclick="castVote('stay',event)">
-        <span class="btn-num">②</span>
-        <span class="btn-emoji">💝</span>
-        <span class="btn-label">헤어지지<br>않는다</span>
-        <span class="btn-my-badge">내 선택</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- RESULTS -->
-  <div class="results">
-    <div class="result-row break-row">
-      <div class="result-meta">
-        <span class="result-name">
-          <span class="winner-crown" id="crownBreak">👑</span>
-          💔 헤어진다
-        </span>
-        <div class="result-right">
-          <span class="result-count" id="countBreak">0</span>
-          <span class="result-pct" id="pctBreak">0%</span>
-        </div>
-      </div>
-      <div class="result-bar-track">
-        <div class="result-bar-fill" id="barBreak"></div>
-      </div>
-    </div>
-
-    <div class="result-row stay-row">
-      <div class="result-meta">
-        <span class="result-name">
-          <span class="winner-crown" id="crownStay">👑</span>
-          💝 헤어지지 않는다
-        </span>
-        <div class="result-right">
-          <span class="result-count" id="countStay">0</span>
-          <span class="result-pct" id="pctStay">0%</span>
-        </div>
-      </div>
-      <div class="result-bar-track">
-        <div class="result-bar-fill" id="barStay"></div>
-      </div>
-    </div>
-
-    <p class="total-line">총 <strong id="totalCount">0</strong>명 참여</p>
-    <p class="voted-msg" id="votedMsg">✓ 투표 완료 — 결과가 실시간 반영됩니다</p>
-  </div>
-
-</div><!-- /page -->
-
-
-<!-- ════════ HOST MODAL ════════ -->
-<div class="modal-backdrop" id="hostModal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeHost()">×</button>
-
-    <!-- PASSWORD SCREEN -->
-    <div id="pwScreen">
-      <h2>👑 호스트 패널</h2>
-      <p>비밀번호 4자리를 입력하세요</p>
-
-      <div class="pw-dots">
-        <div class="pw-dot" id="d0"></div>
-        <div class="pw-dot" id="d1"></div>
-        <div class="pw-dot" id="d2"></div>
-        <div class="pw-dot" id="d3"></div>
-      </div>
-
-      <div class="numpad">
-        <button class="num-key" onclick="numInput('1')">1</button>
-        <button class="num-key" onclick="numInput('2')">2</button>
-        <button class="num-key" onclick="numInput('3')">3</button>
-        <button class="num-key" onclick="numInput('4')">4</button>
-        <button class="num-key" onclick="numInput('5')">5</button>
-        <button class="num-key" onclick="numInput('6')">6</button>
-        <button class="num-key" onclick="numInput('7')">7</button>
-        <button class="num-key" onclick="numInput('8')">8</button>
-        <button class="num-key" onclick="numInput('9')">9</button>
-        <button class="num-key del-key" onclick="numDel()">⌫</button>
-        <button class="num-key zero" onclick="numInput('0')">0</button>
-      </div>
-    </div>
-
-    <!-- HOST CONTROL SCREEN -->
-    <div id="hostScreen">
-      <h2>👑 호스트 패널</h2>
-
-      <div class="current-status-row">
-        <span class="cs-label">현재 상태</span>
-        <span class="cs-value idle" id="csValue">⏸ 대기 중</span>
-      </div>
-
-      <div class="host-actions">
-        <button class="action-btn btn-start" id="actionStart" onclick="hostAction('start')">
-          <span class="a-icon">▶</span>
-          <div>
-            <div>투표 시작</div>
-            <div class="a-sub">참여자들의 투표 버튼을 활성화합니다</div>
-          </div>
-        </button>
-
-        <button class="action-btn btn-end" id="actionEnd" onclick="hostAction('end')">
-          <span class="a-icon">⏹</span>
-          <div>
-            <div>투표 종료</div>
-            <div class="a-sub">투표를 마감하고 최종 결과를 표시합니다</div>
-          </div>
-        </button>
-
-        <button class="action-btn btn-reset" id="actionReset" onclick="confirmReset()">
-          <span class="a-icon">↺</span>
-          <div>
-            <div>투표 초기화</div>
-            <div class="a-sub">모든 득표수를 0으로 초기화합니다</div>
-          </div>
-        </button>
-      </div>
-
-      <button class="host-logout" onclick="hostLogout()">로그아웃</button>
-    </div>
-  </div>
-</div>
-
-<!-- ════════ FIREBASE SETUP MODAL ════════ -->
-<div class="modal-backdrop" id="setupModal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeSetup()">×</button>
+<!-- SETUP MODAL -->
+<div class="setup-modal" id="setupModal">
+  <div class="setup-box">
     <h2>Firebase 실시간 연결</h2>
-    <p>다른 기기에서도 실시간으로 반영되려면 Firebase Realtime Database를 연결하세요. 무료입니다.</p>
-    <ol>
-      <li><a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> 접속</li>
-      <li>새 프로젝트 생성</li>
-      <li>빌드 → Realtime Database → 데이터베이스 만들기 (테스트 모드)</li>
-      <li>프로젝트 설정 → 내 앱 → 웹 앱 추가 → firebaseConfig 복사</li>
-    </ol>
-    <div class="code-hint">{ apiKey:"...", databaseURL:"https://...", ... }</div>
-    <textarea class="modal-input" id="configInput" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "project.firebaseapp.com",
-  "databaseURL": "https://project-rtdb.firebaseio.com",
-  "projectId": "project",
-  "storageBucket": "project.appspot.com",
-  "messagingSenderId": "123456",
-  "appId": "1:123..."
+    <p class="setup-sub">기기 간 실시간 투표를 위해<br>Firebase 설정이 필요합니다 (무료 · 3분)</p>
+    <div class="setup-steps">
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <span><a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → 프로젝트 추가</span>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <span>프로젝트 설정 ⚙ → 내 앱 → &lt;/&gt; 웹 앱 추가 → firebaseConfig 복사</span>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <span>빌드 → Realtime Database → 데이터베이스 만들기 → <b>테스트 모드</b> 선택</span>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">4</div>
+        <span>아래 칸에 복사한 firebaseConfig 내용 붙여넣기</span>
+      </div>
+    </div>
+    <textarea class="setup-input" id="configInput" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "프로젝트.firebaseapp.com",
+  "databaseURL": "https://프로젝트-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "프로젝트",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
 }'></textarea>
-    <div class="modal-error" id="configError">⚠ 올바른 Firebase 설정이 아닙니다. databaseURL 항목을 확인해 주세요.</div>
-    <div class="modal-btns">
-      <button class="btn-sec" onclick="closeSetup()">나중에</button>
-      <button class="btn-primary" onclick="applyConfig()">연결하기</button>
+    <button class="setup-btn" onclick="applyConfig()">연결하기</button>
+    <p class="setup-err" id="setupErr"></p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+  <div class="status-badge">
+    <span class="dot" id="dot"></span>
+    <span id="statusText">대기 중</span>
+  </div>
+  <p class="brand">A Moment Lab</p>
+  <h1>박첨지<br>고민상담소</h1>
+  <div class="divider"></div>
+  <p class="question">여러분의 선택은?</p>
+
+  <div class="choices">
+    <button class="choice choice-a" id="btnA" onclick="castVote('break')" disabled>
+      <span class="choice-emoji">💔</span>
+      <span class="choice-label">헤어진다</span>
+    </button>
+    <button class="choice choice-b" id="btnB" onclick="castVote('stay')" disabled>
+      <span class="choice-emoji">💝</span>
+      <span class="choice-label">헤어지지<br>않는다</span>
+    </button>
+  </div>
+
+  <div class="results">
+    <div class="result-row">
+      <div class="result-label">
+        <span class="result-name">💔 헤어진다</span>
+        <span><span class="result-count" id="cntA">0</span>표 &nbsp;<span class="result-pct" id="pctA">0%</span></span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill bar-a" id="barA" style="width:0%"></div></div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">
+        <span class="result-name">💝 헤어지지 않는다</span>
+        <span><span class="result-count" id="cntB">0</span>표 &nbsp;<span class="result-pct" id="pctB">0%</span></span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill bar-b" id="barB" style="width:0%"></div></div>
+    </div>
+  </div>
+  <p class="total">총 <span id="total">0</span>명 참여</p>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="overlayIdle">
+  <h2>투표 준비 중</h2>
+  <p>곧 투표가 시작됩니다</p>
+</div>
+<div class="overlay hidden" id="overlayEnded">
+  <h2>투표가 종료되었습니다</h2>
+  <p>참여해 주셔서 감사합니다</p>
+</div>
+
+<!-- VOTED FEEDBACK -->
+<div class="voted-msg" id="votedMsg">
+  <div class="voted-icon" id="votedIcon">💔</div>
+  <h2>투표 완료!</h2>
+  <p>소중한 의견 감사합니다</p>
+</div>
+
+<!-- HOST TRIGGER -->
+<button class="host-trigger" onclick="openHost()">⚙</button>
+
+<!-- HOST MODAL -->
+<div class="modal-bg" id="hostBg" onclick="bgClose(event)">
+  <div class="modal">
+    <h3>호스트 패널</h3>
+    <div id="pinWrap">
+      <div class="pin-wrap">
+        <div class="pin-label">비밀번호 입력</div>
+        <div class="pin-dots" id="pinDots">
+          <div class="pin-dot" id="pd0"></div>
+          <div class="pin-dot" id="pd1"></div>
+          <div class="pin-dot" id="pd2"></div>
+          <div class="pin-dot" id="pd3"></div>
+        </div>
+        <div class="numpad">
+          <button class="np-btn" onclick="np('1')">1</button>
+          <button class="np-btn" onclick="np('2')">2</button>
+          <button class="np-btn" onclick="np('3')">3</button>
+          <button class="np-btn" onclick="np('4')">4</button>
+          <button class="np-btn" onclick="np('5')">5</button>
+          <button class="np-btn" onclick="np('6')">6</button>
+          <button class="np-btn" onclick="np('7')">7</button>
+          <button class="np-btn" onclick="np('8')">8</button>
+          <button class="np-btn" onclick="np('9')">9</button>
+          <button class="np-btn np-del" onclick="np('del')">←</button>
+          <button class="np-btn" onclick="np('0')">0</button>
+          <button class="np-btn" onclick="np('ok')">확인</button>
+        </div>
+      </div>
+    </div>
+    <div id="ctrlWrap" style="display:none">
+      <div class="modal-actions">
+        <button class="m-btn m-btn-start" onclick="hostAction('start')">🟢 투표 시작</button>
+        <button class="m-btn m-btn-end"   onclick="hostAction('end')">🔴 투표 종료</button>
+        <button class="m-btn m-btn-reset" onclick="hostAction('reset')">🔄 초기화</button>
+        <button class="m-btn m-btn-close" onclick="closeHost()">닫기</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-
 <script>
-// ─── CONSTANTS ───────────────────────────────────────────────
-const HOST_PW  = '0000';
-const STATUS   = { IDLE:'idle', ACTIVE:'active', ENDED:'ended' };
-const CACHE_FB = 'pakchomji_fb_config';
-const CACHE_MY = 'pakchomji_vote';
+const STORAGE_KEY = 'pakchomji_cfg_v3';
+const PIN = '0000';
+let db = null, ref = null, hasVoted = false;
 
-// ─── STATE ───────────────────────────────────────────────────
-let votes    = { break: 0, stay: 0 };
-let status   = STATUS.IDLE;
-let myVote   = localStorage.getItem(CACHE_MY) || null;
-let isHost   = sessionStorage.getItem('pakchomji_host') === '1';
-let fbRoot   = null;          // Firebase ref to root node
-let pwBuffer = '';
-let prevB = 0, prevS = 0;
-let demoInterval = null;
-
-// ─── CANVAS BACKGROUND ───────────────────────────────────────
-(function() {
-  const c = document.getElementById('bg');
-  const x = c.getContext('2d');
-  let W, H, orbs;
-  const pal = [[123,110,255],[255,41,82],[200,150,255],[80,60,200],[40,180,120]];
-
-  function resize() { W = c.width = innerWidth; H = c.height = innerHeight; }
-
-  function mkOrb() {
-    const col = pal[Math.floor(Math.random()*pal.length)];
-    return { x:Math.random()*W, y:Math.random()*H, r:60+Math.random()*140,
-             vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28,
-             a:.016+Math.random()*.04, col, ph:Math.random()*Math.PI*2 };
+// ── FIREBASE ──────────────────────────────────────────────────
+function applyConfig() {
+  const raw = document.getElementById('configInput').value.trim();
+  const err = document.getElementById('setupErr');
+  err.textContent = '';
+  let cfg;
+  try {
+    const cleaned = raw.replace(/^[\s\S]*?(\{)/, '$1').replace(/(\})[\s\S]*$/, '$1');
+    cfg = JSON.parse(cleaned);
+  } catch(e) {
+    err.textContent = '⚠ JSON 형식 오류입니다. { } 전체를 복사해 주세요.';
+    return;
   }
+  if (!cfg.databaseURL || !cfg.apiKey) {
+    err.textContent = '⚠ databaseURL이 없습니다. Realtime Database를 활성화해 주세요.';
+    return;
+  }
+  try {
+    firebase.apps.forEach(a => a.delete());
+    firebase.initializeApp(cfg);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    connectDB();
+  } catch(e) {
+    err.textContent = '⚠ 연결 실패: ' + e.message;
+  }
+}
 
+function connectDB() {
+  db = firebase.database();
+  ref = db.ref('pakchomji');
+  ref.on('value', snap => {
+    const d = snap.val() || {};
+    renderStatus(d.status || 'idle');
+    renderVotes(d.votes || {break:0, stay:0});
+  });
+  document.getElementById('setupModal').classList.add('hidden');
+}
+
+function loadSavedConfig() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return false;
+  try {
+    const cfg = JSON.parse(saved);
+    if (!cfg.databaseURL || !cfg.apiKey) return false;
+    firebase.apps.forEach(a => a.delete());
+    firebase.initializeApp(cfg);
+    connectDB();
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderStatus(s) {
+  const dot = document.getElementById('dot');
+  const txt = document.getElementById('statusText');
+  const btnA = document.getElementById('btnA');
+  const btnB = document.getElementById('btnB');
+  document.getElementById('overlayIdle').classList[s==='active'||s==='ended'?'add':'remove']('hidden');
+  document.getElementById('overlayEnded').classList[s==='ended'?'remove':'add']('hidden');
+  document.getElementById('overlayIdle').classList[s==='idle'?'remove':'add']('hidden');
+
+  if (s === 'active') {
+    dot.className = 'dot active'; dot.style.background = '';
+    txt.textContent = '투표 진행 중';
+    if (!hasVoted) { btnA.disabled = false; btnB.disabled = false; }
+  } else if (s === 'ended') {
+    dot.className = 'dot'; dot.style.background = '#e05555';
+    txt.textContent = '투표 종료';
+    btnA.disabled = true; btnB.disabled = true;
+  } else {
+    dot.className = 'dot'; dot.style.background = '';
+    txt.textContent = '대기 중';
+    btnA.disabled = true; btnB.disabled = true;
+  }
+}
+
+function renderVotes(v) {
+  const a = v.break || 0, b = v.stay || 0, t = a + b;
+  document.getElementById('cntA').textContent = a;
+  document.getElementById('cntB').textContent = b;
+  document.getElementById('total').textContent = t;
+  const pA = t ? Math.round(a/t*100) : 0;
+  const pB = t ? Math.round(b/t*100) : 0;
+  document.getElementById('pctA').textContent = pA + '%';
+  document.getElementById('pctB').textContent = pB + '%';
+  document.getElementById('barA').style.width = pA + '%';
+  document.getElementById('barB').style.width = pB + '%';
+}
+
+// ── VOTE ──────────────────────────────────────────────────────
+function castVote(type) {
+  if (hasVoted || !db) return;
+  hasVoted = true;
+  document.getElementById('btnA').disabled = true;
+  document.getElementById('btnB').disabled = true;
+  ref.child('votes/' + type).transaction(cur => (cur || 0) + 1);
+  const icon = type === 'break' ? '💔' : '💝';
+  document.getElementById('votedIcon').textContent = icon;
+  const vm = document.getElementById('votedMsg');
+  vm.classList.add('show');
+  setTimeout(() => vm.classList.remove('show'), 2200);
+}
+
+// ── HOST ──────────────────────────────────────────────────────
+let pin = '', authed = false;
+
+function openHost() {
+  authed ? showCtrl() : showPin();
+  document.getElementById('hostBg').classList.add('open');
+}
+function closeHost() {
+  document.getElementById('hostBg').classList.remove('open');
+  if (!authed) { pin = ''; updateDots(); }
+}
+function bgClose(e) { if (e.target === e.currentTarget) closeHost(); }
+function showPin() {
+  document.getElementById('pinWrap').style.display = 'block';
+  document.getElementById('ctrlWrap').style.display = 'none';
+}
+function showCtrl() {
+  document.getElementById('pinWrap').style.display = 'none';
+  document.getElementById('ctrlWrap').style.display = 'block';
+}
+function updateDots() {
+  for (let i = 0; i < 4; i++)
+    document.getElementById('pd'+i).className = 'pin-dot' + (i < pin.length ? ' filled' : '');
+}
+function np(v) {
+  if (v === 'del') { pin = pin.slice(0, -1); updateDots(); return; }
+  if (v === 'ok') {
+    if (pin === PIN) { authed = true; showCtrl(); }
+    else { pin = ''; updateDots(); }
+    return;
+  }
+  if (pin.length < 4) {
+    pin += v; updateDots();
+    if (pin.length === 4) setTimeout(() => np('ok'), 80);
+  }
+}
+
+function hostAction(a) {
+  if (!db) return;
+  if (a === 'start') {
+    ref.update({ status: 'active' });
+  } else if (a === 'end') {
+    ref.update({ status: 'ended' });
+  } else if (a === 'reset') {
+    ref.set({ status: 'idle', votes: { break: 0, stay: 0 } });
+    hasVoted = false;
+    document.getElementById('btnA').disabled = true;
+    document.getElementById('btnB').disabled = true;
+  }
+  setTimeout(closeHost, 400);
+}
+
+// ── BG ────────────────────────────────────────────────────────
+(function() {
+  const c = document.getElementById('bg'), ctx = c.getContext('2d');
+  let W, H, orbs = [];
+  function resize() { W = c.width = innerWidth; H = c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for (let i = 0; i < 5; i++) orbs.push({
+    x: Math.random() * 1000, y: Math.random() * 1000,
+    r: Math.random() * 180 + 80,
+    vx: (Math.random() - .5) * .15, vy: (Math.random() - .5) * .15,
+    hue: i % 2 === 0 ? 280 : 220, a: Math.random() * .04 + .02
+  });
   function draw() {
-    x.clearRect(0,0,W,H);
-    const t = Date.now()/1000;
+    ctx.clearRect(0, 0, W, H);
     orbs.forEach(o => {
-      o.x+=o.vx; o.y+=o.vy;
-      if(o.x<-o.r) o.x=W+o.r; if(o.x>W+o.r) o.x=-o.r;
-      if(o.y<-o.r) o.y=H+o.r; if(o.y>H+o.r) o.y=-o.r;
-      const a = o.a*(0.7+0.3*Math.sin(t+o.ph));
-      const g = x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
-      g.addColorStop(0,`rgba(${o.col},${a})`);
-      g.addColorStop(1,`rgba(${o.col},0)`);
-      x.beginPath(); x.arc(o.x,o.y,o.r,0,Math.PI*2);
-      x.fillStyle=g; x.fill();
+      o.x += o.vx; o.y += o.vy;
+      if (o.x < -o.r) o.x = W + o.r; if (o.x > W + o.r) o.x = -o.r;
+      if (o.y < -o.r) o.y = H + o.r; if (o.y > H + o.r) o.y = -o.r;
+      const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+      g.addColorStop(0, `hsla(${o.hue},60%,50%,${o.a})`);
+      g.addColorStop(1, `hsla(${o.hue},60%,50%,0)`);
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
     });
     requestAnimationFrame(draw);
   }
-
-  resize(); orbs = Array.from({length:14},mkOrb); draw();
-  addEventListener('resize', resize);
+  draw();
 })();
 
-// ─── NUMBER ANIMATION ────────────────────────────────────────
-function animCount(el, from, to) {
-  if (from === to) return;
-  el.classList.remove('count-pop'); void el.offsetWidth; el.classList.add('count-pop');
-  const start = performance.now(), diff = to - from;
-  (function step(now) {
-    const p = Math.min((now-start)/400, 1);
-    el.textContent = Math.round(from + diff*(1-Math.pow(1-p,3)));
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = to;
-  })(performance.now());
+// ── INIT ──────────────────────────────────────────────────────
+if (!loadSavedConfig()) {
+  document.getElementById('setupModal').style.display = 'flex';
 }
-
-// ─── RENDER VOTES ─────────────────────────────────────────────
-function renderVotes(data) {
-  const b = data.break || 0;
-  const s = data.stay  || 0;
-  const total = b + s;
-
-  animCount(document.getElementById('countBreak'), prevB, b);
-  animCount(document.getElementById('countStay'),  prevS, s);
-  prevB = b; prevS = s;
-
-  document.getElementById('totalCount').textContent = total;
-
-  const bP = total ? Math.round(b/total*100) : 0;
-  const sP = total ? Math.round(s/total*100) : 0;
-  document.getElementById('pctBreak').textContent = bP + '%';
-  document.getElementById('pctStay').textContent  = sP + '%';
-  document.getElementById('barBreak').style.width = bP + '%';
-  document.getElementById('barStay').style.width  = sP + '%';
-
-  document.getElementById('crownBreak').style.display = (b > s && total > 0) ? 'inline' : 'none';
-  document.getElementById('crownStay').style.display  = (s >= b && total > 0) ? 'inline' : 'none';
-
-  votes = { break: b, stay: s };
-}
-
-// ─── RENDER STATUS ───────────────────────────────────────────
-function renderStatus(s) {
-  status = s;
-  const overlay  = document.getElementById('voteOverlay');
-  const badge    = document.getElementById('statusBadge');
-  const icon     = document.getElementById('overlayIcon');
-  const title    = document.getElementById('overlayTitle');
-  const sub      = document.getElementById('overlaySub');
-  const csValue  = document.getElementById('csValue');
-
-  // Status badge (top right)
-  badge.className = 'status-badge ' + s;
-
-  if (s === STATUS.IDLE) {
-    badge.textContent = '⏸ 대기 중';
-    overlay.classList.remove('hidden');
-    icon.textContent   = '⏳';
-    title.textContent  = '투표 준비 중';
-    sub.textContent    = '호스트가 투표를 시작하면 참여할 수 있습니다';
-    document.getElementById('btnBreak').disabled = true;
-    document.getElementById('btnStay').disabled  = true;
-    csValue.className  = 'cs-value idle';
-    csValue.textContent = '⏸ 대기 중';
-  } else if (s === STATUS.ACTIVE) {
-    badge.textContent = '🟢 투표 진행 중';
-    overlay.classList.add('hidden');
-    // 버튼 명시적 활성화 — overlay 숨김 + disabled 해제 이중 처리
-    document.getElementById('btnBreak').disabled = false;
-    document.getElementById('btnStay').disabled  = false;
-    csValue.className  = 'cs-value active';
-    csValue.textContent = '🟢 진행 중';
-  } else if (s === STATUS.ENDED) {
-    badge.textContent = '🏁 투표 종료';
-    overlay.classList.remove('hidden');
-    icon.textContent   = '🏁';
-    title.textContent  = '투표가 종료되었습니다';
-    sub.textContent    = '최종 결과를 확인하세요';
-    document.getElementById('btnBreak').disabled = true;
-    document.getElementById('btnStay').disabled  = true;
-    csValue.className  = 'cs-value ended';
-    csValue.textContent = '🏁 종료됨';
-  }
-
-  // Update host action buttons availability
-  updateActionBtns(s);
-
-  // Re-apply voted state
-  applyVotedState();
-}
-
-function updateActionBtns(s) {
-  const btnStart = document.getElementById('actionStart');
-  const btnEnd   = document.getElementById('actionEnd');
-  const btnReset = document.getElementById('actionReset');
-  btnStart.disabled = (s === STATUS.ACTIVE);
-  btnEnd.disabled   = (s !== STATUS.ACTIVE);
-  btnReset.disabled = (s === STATUS.ACTIVE);
-}
-
-// ─── VOTE ────────────────────────────────────────────────────
-function castVote(choice, e) {
-  if (myVote || status !== STATUS.ACTIVE) return;
-  burst(e.currentTarget, choice);
-  myVote = choice;
-  localStorage.setItem(CACHE_MY, choice);
-  applyVotedState();
-  if (fbRoot) {
-    fbRoot.child('votes/'+choice).transaction(n => (n||0)+1);
-  } else {
-    const next = { ...votes }; next[choice]++;
-    renderVotes(next);
-  }
-}
-
-function applyVotedState() {
-  const bBtn = document.getElementById('btnBreak');
-  const sBtn = document.getElementById('btnStay');
-  bBtn.classList.remove('voted-this','voted-other');
-  sBtn.classList.remove('voted-this','voted-other');
-
-  if (myVote && status === STATUS.ACTIVE) {
-    if (myVote === 'break') {
-      bBtn.classList.add('voted-this');
-      sBtn.classList.add('voted-other');
-    } else {
-      sBtn.classList.add('voted-this');
-      bBtn.classList.add('voted-other');
-    }
-    document.getElementById('votedMsg').classList.add('show');
-  } else if (status === STATUS.ENDED && myVote) {
-    document.getElementById('votedMsg').classList.add('show');
-  }
-}
-
-// ─── HOST ACTIONS ────────────────────────────────────────────
-function hostAction(action) {
-  if (action === 'start') {
-    setStatus(STATUS.ACTIVE);
-    setTimeout(closeHost, 400); // 상태 적용 후 모달 자동 닫기
-  } else if (action === 'end') {
-    setStatus(STATUS.ENDED);
-    setTimeout(closeHost, 400);
-  }
-}
-
-function confirmReset() {
-  if (!confirm('모든 득표수를 0으로 초기화하고 대기 상태로 되돌립니다.\n계속하시겠습니까?')) return;
-  // Reset votes and status
-  myVote = null;
-  localStorage.removeItem(CACHE_MY);
-  if (fbRoot) {
-    fbRoot.set({ status: STATUS.IDLE, votes: { break: 0, stay: 0 } });
-  } else {
-    renderVotes({ break: 0, stay: 0 });
-    renderStatus(STATUS.IDLE);
-  }
-  document.getElementById('votedMsg').classList.remove('show');
-}
-
-function setStatus(newStatus) {
-  if (fbRoot) {
-    fbRoot.child('status').set(newStatus);
-  } else {
-    renderStatus(newStatus);
-  }
-}
-
-// ─── DEMO MODE ───────────────────────────────────────────────
-function startDemo() {
-  document.getElementById('liveDot').className = 'live-dot dot-demo';
-  document.getElementById('liveText').textContent = 'DEMO';
-  renderVotes({ break: 0, stay: 0 });
-  renderStatus(STATUS.IDLE);
-}
-
-function stopDemo() {
-  if (demoInterval) { clearInterval(demoInterval); demoInterval = null; }
-}
-
-// ─── FIREBASE ────────────────────────────────────────────────
-function connectFirebase(cfg) {
-  try {
-    if (firebase.apps.length) firebase.app().delete();
-    firebase.initializeApp(cfg);
-    const db = firebase.database();
-    fbRoot = db.ref('pakchomji');
-
-    // Initialize default structure if empty
-    fbRoot.once('value', snap => {
-      if (!snap.exists()) {
-        fbRoot.set({ status: STATUS.IDLE, votes: { break: 0, stay: 0 } });
-      }
-    });
-
-    // Listen to status
-    fbRoot.child('status').on('value', snap => {
-      renderStatus(snap.val() || STATUS.IDLE);
-    });
-
-    // Listen to votes
-    fbRoot.child('votes').on('value', snap => {
-      renderVotes(snap.val() || { break: 0, stay: 0 });
-    });
-
-    stopDemo();
-    document.getElementById('liveDot').className = 'live-dot dot-live';
-    document.getElementById('liveText').textContent = 'LIVE';
-    return true;
-  } catch(e) {
-    console.error(e);
-    return false;
-  }
-}
-
-// ─── PARTICLES ───────────────────────────────────────────────
-function burst(el, choice) {
-  const r  = el.getBoundingClientRect();
-  const cx = r.left + r.width/2, cy = r.top + r.height/2;
-  const em = choice === 'break'
-    ? ['💔','💥','😤','❌','🔥'] : ['💝','✨','🌸','💫','🥰'];
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('span');
-    p.className = 'particle';
-    p.textContent = em[Math.floor(Math.random()*em.length)];
-    const angle = (i/12)*Math.PI*2 + Math.random()*.5;
-    const dist  = 80 + Math.random()*120;
-    p.style.left = cx+'px'; p.style.top = cy+'px';
-    p.style.setProperty('--ep',`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist-40}px)`);
-    p.style.animationDelay = (i*40)+'ms';
-    document.body.appendChild(p);
-    setTimeout(()=>p.remove(), 1400);
-  }
-}
-
-// ─── HOST MODAL ──────────────────────────────────────────────
-function openHost() {
-  document.getElementById('hostModal').classList.add('open');
-  if (isHost) {
-    showHostScreen();
-  } else {
-    showPwScreen();
-  }
-}
-
-function closeHost() {
-  document.getElementById('hostModal').classList.remove('open');
-}
-
-function showPwScreen() {
-  pwBuffer = '';
-  updateDots();
-  document.getElementById('pwScreen').style.display = 'block';
-  document.getElementById('hostScreen').style.display = 'none';
-}
-
-function showHostScreen() {
-  document.getElementById('pwScreen').style.display = 'none';
-  document.getElementById('hostScreen').style.display = 'block';
-  updateActionBtns(status);
-}
-
-function numInput(n) {
-  if (pwBuffer.length >= 4) return;
-  pwBuffer += n;
-  updateDots();
-  if (pwBuffer.length === 4) {
-    setTimeout(checkPw, 120);
-  }
-}
-
-function numDel() {
-  pwBuffer = pwBuffer.slice(0, -1);
-  updateDots();
-}
-
-function updateDots() {
-  for (let i = 0; i < 4; i++) {
-    const d = document.getElementById('d' + i);
-    d.classList.toggle('filled', i < pwBuffer.length);
-    d.classList.remove('error');
-  }
-}
-
-function checkPw() {
-  if (pwBuffer === HOST_PW) {
-    isHost = true;
-    sessionStorage.setItem('pakchomji_host', '1');
-    showHostScreen();
-  } else {
-    for (let i = 0; i < 4; i++) document.getElementById('d'+i).classList.add('error');
-    setTimeout(() => { pwBuffer = ''; updateDots(); }, 700);
-  }
-}
-
-function hostLogout() {
-  isHost = false;
-  sessionStorage.removeItem('pakchomji_host');
-  closeHost();
-}
-
-document.getElementById('hostModal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeHost();
-});
-
-// ─── FIREBASE SETUP ──────────────────────────────────────────
-function openSetup()  { document.getElementById('setupModal').classList.add('open'); }
-function closeSetup() { document.getElementById('setupModal').classList.remove('open'); }
-
-function applyConfig() {
-  const raw = document.getElementById('configInput').value.trim();
-  const err = document.getElementById('configError');
-  err.classList.remove('show');
-  try {
-    let cfg;
-    try { cfg = JSON.parse(raw); }
-    catch { cfg = Function('"use strict";return('+raw+')')(); }
-    if (!cfg.databaseURL || !cfg.apiKey) throw new Error('missing');
-    localStorage.setItem(CACHE_FB, JSON.stringify(cfg));
-    if (!connectFirebase(cfg)) throw new Error('connect failed');
-    closeSetup();
-  } catch { err.classList.add('show'); }
-}
-
-document.getElementById('setupModal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) closeSetup();
-});
-
-// ─── INIT ────────────────────────────────────────────────────
-(function init() {
-  // Try to load saved Firebase config
-  try {
-    const saved = localStorage.getItem(CACHE_FB);
-    if (saved) {
-      const cfg = JSON.parse(saved);
-      if (cfg.databaseURL && connectFirebase(cfg)) return;
-    }
-  } catch { /* ignore */ }
-
-  // Fall back to demo mode
-  startDemo();
-})();
 </script>
 </body>
 </html>
